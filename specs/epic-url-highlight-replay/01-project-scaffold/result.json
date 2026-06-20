@@ -1,0 +1,50 @@
+{
+  "story_id": "01",
+  "status": "done",
+  "completed_at": "2026-04-21T00:00:00Z",
+  "verification_rounds": 1,
+  "final_outcome": "accepted",
+  "files_created": [
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.test.json",
+    "vitest.config.ts",
+    "tsup.chrome.ts",
+    "tsup.firefox.ts",
+    ".eslintrc.json",
+    ".prettierrc.json",
+    ".prettierignore",
+    "src/shared/config.ts",
+    "src/shared/types.ts",
+    "src/normalizer/index.ts",
+    "src/encoder/index.ts",
+    "src/resolver/index.ts",
+    "src/highlight-renderer/index.ts",
+    "src/content-script/index.ts",
+    "src/side-panel/index.ts",
+    "src/background/chrome.ts",
+    "src/background/firefox.ts",
+    "src/adapters/browser-adapter.ts",
+    "packaging/chrome/manifest.json",
+    "packaging/firefox/manifest.json",
+    "test/unit/scaffold.test.ts"
+  ],
+  "files_modified": [],
+  "test_counts": {
+    "unit": 16,
+    "property": 0,
+    "integration": 0,
+    "e2e": 0,
+    "total": 16
+  },
+  "tests_passed": 16,
+  "tests_failed": 0,
+  "summary": "Established the full project scaffold: TypeScript 5 strict, Vitest 2 with happy-dom, fast-check, tsup build configs for Chrome and Firefox, ESLint + Prettier, MV3 manifests for both browsers with sidebar_action (Firefox) and sidePanel (Chrome), keyboard shortcut capture_selection command (Ctrl/Cmd+Shift+H), shared config module documenting all resolved open decisions (fragment marker h1=, payload version 1, max 8KB URL / 6KB fragment, max 32 chars context, anchar-highlight-active CSS class), shared types for SelectionItem/ReplayItem/ResolveResult, empty module stubs for all 8 spec section 11 modules, thin browser adapter isolating chrome.sidePanel vs browser.sidebarAction. All 16 smoke tests pass.",
+  "acceptance_criteria_covered": [
+    {
+      "id": "AC-025",
+      "description": "All core behavior works without any backend service",
+      "how": "Scaffold establishes no-network architecture: all modules are pure local TypeScript, no fetch/XHR in any file, config constants document local-only operation. The structural foundation for offline operation is in place."
+    }
+  ]
+}

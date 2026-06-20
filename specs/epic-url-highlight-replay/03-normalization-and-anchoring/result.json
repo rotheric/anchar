@@ -1,0 +1,61 @@
+{
+  "story_id": "03",
+  "status": "done",
+  "completed_at": "2026-04-21T23:53:00Z",
+  "verification_rounds": 1,
+  "final_outcome": "accepted",
+  "files_created": [
+    "test/unit/normalizer.test.ts",
+    "test/unit/normalizer.property.test.ts",
+    "test/unit/resolver.test.ts",
+    "test/unit/resolver.property.test.ts"
+  ],
+  "files_modified": [
+    "src/normalizer/index.ts",
+    "src/resolver/index.ts",
+    "src/selection-capture/index.ts",
+    "test/unit/scaffold.test.ts",
+    "specs/epic-url-highlight-replay/mocks-registry.json"
+  ],
+  "test_counts": {
+    "unit": 55,
+    "property": 17,
+    "integration": 0,
+    "e2e": 0,
+    "total": 72
+  },
+  "tests_passed": 149,
+  "tests_failed": 0,
+  "baseline_tests": 77,
+  "total_suite_tests": 149,
+  "summary": "Implemented the shared normalization pipeline in src/normalizer/index.ts: NFC + remove all non-letter/non-digit/non-whitespace chars (handles ASCII punct, Unicode P/S, and modifier symbols) + whitespace collapse + trim. Implemented flattenPageText() joining DOM text nodes through normalize(). Implemented minimizeContext() in src/resolver/index.ts growing prefix/suffix from 0 to MAX_CONTEXT_CHARS until the triple uniquely identifies the occurrence. Implemented resolveAnchor() finding all occurrences of normalizedText, filtering by prefix/suffix context, returning matched/unmatched/ambiguous. Resolved MOCK-02-001: src/selection-capture/index.ts now imports real normalize() instead of normalizeStub. Updated mocks-registry.json with resolution record. 17 fast-check property tests cover idempotency, no-leading/trailing-spaces, no-double-spaces, no-ASCII-punct, punct variant equality, whitespace variant equality, and minimize→resolve round-trip. Total: 149 tests, 0 failures.",
+  "mocks_resolved": [
+    {
+      "mock_id": "MOCK-02-001",
+      "status": "resolved",
+      "resolution_file": "src/normalizer/index.ts"
+    }
+  ],
+  "acceptance_criteria_covered": [
+    {
+      "id": "AC-013",
+      "description": "Matching uses normalized text with prefix/suffix disambiguation",
+      "how": "resolveAnchor() finds occurrences of selectedTextNorm, filters by prefix/suffix context, returns unique match. minimizeContext() computes minimal context. src/resolver/index.ts"
+    },
+    {
+      "id": "AC-020",
+      "description": "Matching works across inline/style element boundaries",
+      "how": "flattenPageText() joins text nodes with space separator and normalizes, treating adjacent text nodes as continuous text. Tested: flattenPageText(['foo', 'bar']) === 'foo bar'. src/normalizer/index.ts:34"
+    },
+    {
+      "id": "AC-021",
+      "description": "Matching tolerates punctuation differences per shared normalization rules",
+      "how": "KEEP_ONLY_ALNUM_RE removes all non-letter/non-digit/non-whitespace chars. normalize('don't') === normalize(\"don't\") === 'dont'. 14 unit tests + 2 property tests confirm. src/normalizer/index.ts:16"
+    },
+    {
+      "id": "AC-022",
+      "description": "Matching tolerates whitespace differences per shared normalization rules",
+      "how": "normalize() collapses all whitespace runs to single space. normalize('foo  \\n  bar') === 'foo bar'. 7 unit tests + 2 property tests confirm. src/normalizer/index.ts:26"
+    }
+  ]
+}

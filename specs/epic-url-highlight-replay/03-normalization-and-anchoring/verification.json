@@ -1,0 +1,56 @@
+{
+  "story_id": "03",
+  "verified_at": "2026-04-21T00:00:00Z",
+  "verification_questions": [
+    {
+      "id": "VQ-03-01",
+      "category": "code_quality",
+      "question": "Is there dead code — unused functions, imports, or variables?",
+      "answer": "No. All exports from src/normalizer/index.ts (normalize, flattenPageText) are used by selection-capture and resolver. All exports from src/resolver/index.ts (flattenPageText re-export, minimizeContext, resolveAnchor, flattenAndNormalize) are imported by tests and will be consumed by story 05. The KEEP_ONLY_ALNUM_RE constant is used by normalize(). No dead code.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-03-02",
+      "category": "code_quality",
+      "question": "Are there parallel implementations — any duplication of normalization or resolution logic?",
+      "answer": "No. The normalization pipeline exists exactly once in src/normalizer/index.ts. The resolver in src/resolver/index.ts imports from it via re-export. The stub normalizer in src/normalizer/stub.ts remains as a historical artifact for the MOCK-02-001 test, but selection-capture no longer imports it (imports real normalize() instead). There is no duplication of business logic.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-03-03",
+      "category": "architecture_compliance",
+      "question": "Does the module contain only pure TypeScript logic — no DOM, no browser APIs?",
+      "answer": "Yes. src/normalizer/index.ts has zero browser API references — only String.prototype.normalize(), RegExp.prototype.replace(), String.prototype.trim(). src/resolver/index.ts has zero browser API references. Both are pure logic modules importable in any JS/TS environment. This matches spec section 11 module boundary requirements.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-03-04",
+      "category": "testing",
+      "question": "Are all assigned ACs (AC-013, AC-020, AC-021, AC-022) demonstrably satisfied with test coverage?",
+      "answer": "AC-013 (matching uses normalized text with prefix/suffix disambiguation): test/unit/resolver.test.ts — 'uses prefix context to disambiguate', 'uses suffix context to disambiguate', 'offset and length together span the match correctly'. Property test: minimizeContext → resolveAnchor round-trip always finds matched result. AC-020 (matching works across inline/style element boundaries): normalizer.test.ts — 'adjacent text nodes joined with space normalize correctly', 'flattenPageText joins nodes'; resolver.test.ts — 'matches text that spans simulated inline elements'. AC-021 (punctuation tolerance): normalizer.test.ts — 20 tests covering ASCII and Unicode punct; property tests confirm idempotency and variant equality. AC-022 (whitespace tolerance): normalizer.test.ts — 7 dedicated whitespace tests; property test confirms all whitespace chars collapse to single space.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-03-05",
+      "category": "testing",
+      "question": "Is there regression against the 77-test baseline from stories 01+02?",
+      "answer": "No. Total suite is now 149 tests, 0 failures. The 4 scaffold tests that previously tested stubs throwing were updated to test that the real implementations work correctly (the stubs were replaced — this is the intended evolution, not a regression). All 77 original tests still pass.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-03-06",
+      "category": "spec_alignment",
+      "question": "Is MOCK-02-001 fully resolved? Does selection-capture now use the real normalizer?",
+      "answer": "Yes. src/selection-capture/index.ts now imports normalize() from src/normalizer/index.ts (line 1) instead of normalizeStub from src/normalizer/stub.ts. The mocks-registry.json at specs/epic-url-highlight-replay/mocks-registry.json records MOCK-02-001 with status=resolved, resolution_file=src/normalizer/index.ts, resolution_method documented. all_resolved=true.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-03-07",
+      "category": "spec_alignment",
+      "question": "Are normalization rules exactly documented in code so capture and replay share identical behavior?",
+      "answer": "Yes. src/normalizer/index.ts contains the full normalization rule in the module docstring and in the KEEP_ONLY_ALNUM_RE constant comment: (1) NFC normalization, (2) remove all non-letter/non-digit/non-whitespace characters, (3) collapse whitespace runs, (4) trim. The regex /[^\\p{L}\\p{N}\\s]/gu is the canonical definition of 'punctuation folding' for this prototype.",
+      "status": "pass"
+    }
+  ],
+  "overall_status": "pass"
+}

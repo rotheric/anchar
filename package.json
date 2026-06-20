@@ -1,0 +1,46 @@
+{
+  "name": "anchar",
+  "version": "0.1.0",
+  "description": "Browser extension: URL-fragment text highlight replay",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "build:chrome": "tsup --config tsup.chrome.ts",
+    "build:firefox": "tsup --config tsup.firefox.ts",
+    "build": "npm run build:chrome && npm run build:firefox",
+    "verify:firefox:lint": "npx web-ext lint --source-dir=dist/firefox --pretty",
+    "verify:firefox": "node scripts/verify-firefox.mjs",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.40",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vitest/coverage-v8": "^4.1.9",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.0.0",
+    "fast-check": "^3.22.0",
+    "happy-dom": "^20.10.6",
+    "playwright": "^1.44.0",
+    "prettier": "^3.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.9",
+    "web-ext": "^10.4.0"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1"
+  }
+}

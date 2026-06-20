@@ -1,0 +1,73 @@
+{
+  "story_id": "06",
+  "status": "done",
+  "completed_at": "2026-04-22T02:00:00Z",
+  "verification_rounds": 2,
+  "final_outcome": "accepted",
+  "files_created": [
+    "tsup.chrome.ts",
+    "tsup.firefox.ts",
+    "playwright.config.ts",
+    "test/e2e/chrome-replay.test.ts",
+    "test/e2e/firefox-bundle-smoke.test.ts",
+    "test/e2e/fixtures/replay-test-page.html",
+    "src/side-panel/side-panel.html",
+    "src/side-panel/ui.ts",
+    "scripts/verify-firefox.mjs"
+  ],
+  "files_modified": [
+    "src/adapters/browser-adapter.ts",
+    "src/content-script/index.ts",
+    "tsup.chrome.ts",
+    "tsup.firefox.ts",
+    "packaging/firefox/manifest.json",
+    "vitest.config.ts",
+    "package.json",
+    "specs/epic-url-highlight-replay/epic-state.json"
+  ],
+  "files_deleted": ["src/normalizer/stub.ts", "test/unit/normalizer-stub.test.ts"],
+  "test_counts": {
+    "unit": 0,
+    "property": 0,
+    "integration": 0,
+    "e2e_chromium": 8,
+    "e2e_firefox_bundle_smoke": 3,
+    "total_e2e": 11
+  },
+  "vitest_tests_passed": 236,
+  "vitest_tests_failed": 0,
+  "e2e_tests_passed": 11,
+  "e2e_tests_failed": 0,
+  "baseline_vitest_tests": 245,
+  "baseline_delta_note": "Baseline was 245 (stories 01-05). Story 06 deleted 9 normalizer-stub tests (deferred cleanup) -> 236 vitest tests. Net new: 11 Playwright e2e tests (8 Chromium, 3 Firefox bundle smoke).",
+  "firefox_e2e_status": "automated_bundle_smoke_plus_manual_checklist",
+  "known_limitations": "Playwright's Firefox channel does not support loading MV3 unpacked extensions; Firefox end-to-end verification is manual via 'npm run verify:firefox' (web-ext run + printed checklist). Shared core logic is exercised via 236 unit/integration tests and 8 Chromium Playwright e2e tests; Firefox-specific code is the thin background/sidebar_action adapter (src/background/firefox.ts, ~15 lines). The Firefox JS engine is exercised against the built ESM bundle via 3 automated Playwright Firefox browser smoke tests (no extension host needed). The manifest is validated against AMO rules via automated 'npm run verify:firefox:lint' (npx web-ext lint), which passes with 0 errors and 0 warnings.",
+  "summary": "Cross-browser packaging and e2e complete. Chrome: IIFE content script + ESM side-panel/background, all 8 Chromium e2e tests pass. Firefox: IIFE content script + ESM side-panel/background, manifest fixed (strict_min_version 112, browser_style removed), web-ext lint passes (0 errors, 0 warnings). Side panel DOM wiring (ui.ts): Capture, Copy URL, Prev/Next, reorder, remove -- all with aria-labels. Content script: sendToPanel error handling + anchar:capture CustomEvent bridge for e2e. Playwright e2e: 8 Chromium tests (AC-025 x5, accessibility x2, happy-path x1) + 3 Firefox bundle smoke tests (renders, accessible names, module resolution) = 11 total, all pass. npm run verify:firefox:lint: 0 errors. npm run verify:firefox: prints web-ext run command + 20-item manual checklist tied to ACs. Deferred cleanup: normalizer/stub deleted, epic-state.json updated.",
+  "acceptance_criteria_covered": [
+    {
+      "id": "AC-025",
+      "description": "End-to-end: content script injects mark on valid fragment, no mark on plain/corrupted; no network needed",
+      "how": "5 Chromium Playwright e2e tests. test/e2e/chrome-replay.test.ts."
+    },
+    {
+      "id": "AC-accessibility",
+      "description": "All side panel buttons have accessible names; Tab key reaches all controls",
+      "how": "2 Chromium + 1 Firefox Playwright accessibility tests. Chromium: Tab-order verified. Firefox: aria-label check via browser smoke."
+    },
+    {
+      "id": "AC-happy-path",
+      "description": "Full capture -> copy URL -> navigate -> replay flow verified end-to-end",
+      "how": "1 Chromium happy-path Playwright e2e test. test/e2e/chrome-replay.test.ts."
+    },
+    {
+      "id": "AC-firefox-packaging",
+      "description": "Firefox unpacked extension builds correctly and passes manifest validation",
+      "how": "npm run build:firefox builds dist/firefox/. npm run verify:firefox:lint passes 0 errors. 3 Firefox browser smoke tests verify bundle renders in Firefox JS engine."
+    },
+    {
+      "id": "AC-firefox-e2e",
+      "description": "Firefox manual smoke test via web-ext run",
+      "how": "npm run verify:firefox prints 20-item checklist. Verifier walks through manually. scripts/verify-firefox.mjs."
+    }
+  ]
+}

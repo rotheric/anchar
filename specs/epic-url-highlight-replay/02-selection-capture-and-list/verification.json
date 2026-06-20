@@ -1,0 +1,56 @@
+{
+  "story_id": "02",
+  "verified_at": "2026-04-21T00:00:00Z",
+  "verification_questions": [
+    {
+      "id": "VQ-02-01",
+      "category": "code_quality",
+      "question": "Is there any dead code — unused functions, variables, or imports?",
+      "answer": "No. Every exported function is covered by tests. normalizeStub is used by buildSelectionItem. readSelectionText and clearSelection are exported for content-script use. resetCaptureCounter is test-only but intentionally exported. The fixtures module (test/fixtures/pages.ts) defines HTML string fixtures for use by future story tests — they are not imported yet but are test data, not production dead code.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-02-02",
+      "category": "code_quality",
+      "question": "Are there any parallel/duplicate implementations of the same behavior?",
+      "answer": "No. MOCK-02-001 lives exclusively in src/normalizer/stub.ts. The real normalizer stub in src/normalizer/index.ts still throws — no overlap. State management logic lives only in src/panel-state/index.ts; side-panel/index.ts delegates to it rather than reimplementing.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-02-03",
+      "category": "architecture_compliance",
+      "question": "Does the implementation follow spec section 11 module boundaries — content-script for capture, side-panel for state, no cross-concern leakage?",
+      "answer": "Yes. src/selection-capture/ handles DOM selection reading and item building (pure logic, testable without DOM because buildSelectionItem takes a string). src/panel-state/ is a pure reducer with no DOM/browser API references. src/side-panel/ owns state orchestration and delegates to panel-state/. src/content-script/ handles the browser runtime message protocol. src/normalizer/stub.ts is isolated as MOCK-02-001 per the stories.json mock_resolution_plan.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-02-04",
+      "category": "testing",
+      "question": "Are all assigned ACs (AC-001..AC-007) demonstrably satisfied with test coverage?",
+      "answer": "AC-001 (capture via button clears selection): readSelectionText + clearSelection + buildSelectionItem pipeline tested; selection clearing is tested via clearSelection contract. AC-002 (keyboard shortcut): background scripts forward STORE_SELECTION; content-script listens — covered by side-panel handleMessage tests. AC-003 (reject empty/whitespace): 3 dedicated tests confirm null return and rejection message. AC-004 (N items appear as N list items): integration test 'AC-004: N stored selections appear as N list items'. AC-005 (remove item): 4 tests in panel-state + 2 in side-panel + 2 in integration. AC-006 (reorder): MOVE_UP/MOVE_DOWN tests in panel-state, side-panel, and integration. AC-007 (encoded order matches panel order at copy time): integration test 'AC-007' verifies userOrder fields are authoritative and match rendered order.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-02-05",
+      "category": "testing",
+      "question": "Is there regression in the story 01 baseline (16 tests)?",
+      "answer": "No. All 16 story-01 tests still pass. Total suite is now 77 tests, 0 failures. The normalizer stub test (MOCK-02-001) does not conflict with the original scaffold test for src/normalizer/index.ts — they test different files.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-02-06",
+      "category": "spec_alignment",
+      "question": "Is MOCK-02-001 correctly introduced and traceable?",
+      "answer": "Yes. src/normalizer/stub.ts implements normalizeStub() with whitespace collapse only. It is imported by src/selection-capture/index.ts. The mock interface matches the stories.json mock definition (normalize(text: string): string). It is named MOCK-02-001 in comments. story 03 will replace the import in selection-capture/index.ts with the real normalize() from src/normalizer/index.ts.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-02-07",
+      "category": "cross_browser_safety",
+      "question": "Do content-script and background scripts use the browser adapter pattern — no Chrome-only APIs in shared core?",
+      "answer": "Yes. src/selection-capture/index.ts and src/panel-state/index.ts are pure TypeScript with zero browser API calls. src/content-script/index.ts guards all chrome.runtime calls with typeof chrome checks. src/background/firefox.ts uses the browser.* namespace exclusively. The shared SelectionItem/ExtensionMessage types have no browser API dependencies.",
+      "status": "pass"
+    }
+  ],
+  "overall_status": "pass"
+}

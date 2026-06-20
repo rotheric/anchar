@@ -1,0 +1,43 @@
+{
+  "story_id": "04",
+  "status": "done",
+  "completed_at": "2026-04-21T23:59:00Z",
+  "verification_rounds": 1,
+  "final_outcome": "accepted",
+  "files_created": [
+    "src/encoder/varint.ts",
+    "src/encoder/base64.ts",
+    "test/unit/encoder.test.ts",
+    "test/unit/encoder.property.test.ts"
+  ],
+  "files_modified": ["src/encoder/index.ts", "test/unit/scaffold.test.ts"],
+  "test_counts": {
+    "unit": 39,
+    "property": 14,
+    "integration": 0,
+    "e2e": 0,
+    "total": 53
+  },
+  "tests_passed": 202,
+  "tests_failed": 0,
+  "baseline_tests": 149,
+  "total_suite_tests": 202,
+  "summary": "Implemented version-1 binary payload encoder/decoder. src/encoder/varint.ts: LEB128 unsigned varint encode/decode. src/encoder/base64.ts: URL-safe base64 (RFC 4648 §5) without padding, with character-set validation. src/encoder/index.ts: encode() (version byte + varint count + per-fragment varint lengths + UTF-8 bodies), decode() (with version check and bounds validation), toUrlFragment() returning EncodeUrlResult (ok/error) with 6KB fragment and 8KB URL size enforcement, stripExtensionFragment(), parseExtensionFragment(), decodeFromFragment() (safe-failure returning null). 53 new tests: 39 unit (varint, base64, encode, decode, format, size limits, safe-failure) + 14 property (encode∘decode identity, base64 charset, varint round-trip, URL format). All 202 tests pass, 0 regressions.",
+  "acceptance_criteria_covered": [
+    {
+      "id": "AC-008",
+      "description": "Copy URL writes URL with exactly one extension-managed fragment",
+      "how": "toUrlFragment() strips any existing fragment, appends exactly one #h1=<b64> fragment. Verified by: 'exactly one # character', 'strips existing extension fragment'. src/encoder/index.ts:72-93"
+    },
+    {
+      "id": "AC-009",
+      "description": "Fragment is URL-safe base64 with version indicator",
+      "how": "PAYLOAD_VERSION byte 0x01 at position 0 of binary payload. encodeBase64Url uses RFC 4648 §5 alphabet (A-Za-z0-9-_), no padding. Fragment marker h1= is version hint. Verified by: 6 unit tests + 3 property tests. src/encoder/base64.ts, src/encoder/index.ts:27"
+    },
+    {
+      "id": "AC-010",
+      "description": "Oversized payload blocks copy with explanatory message",
+      "how": "toUrlFragment() returns {ok:false, error:'too_large'} when payload > 6144 bytes or URL > 8192 bytes. Side panel will show error message on this result. Verified by 2 unit tests. src/encoder/index.ts:65-93"
+    }
+  ]
+}

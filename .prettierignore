@@ -1,0 +1,9 @@
+dist/
+node_modules/
+coverage/
+*.min.js
+.claude/
+.pytest_cache/
+test-results/
+playwright-report/
+package-lock.json

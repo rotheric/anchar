@@ -1,0 +1,56 @@
+{
+  "story_id": "04",
+  "verified_at": "2026-04-21T00:00:00Z",
+  "verification_questions": [
+    {
+      "id": "VQ-04-01",
+      "category": "code_quality",
+      "question": "Is there any dead code — unused functions, imports, or variables?",
+      "answer": "No. All exports from src/encoder/index.ts are exercised: encode/decode by round-trip tests, toUrlFragment by format/size tests, parseExtensionFragment/stripExtensionFragment/decodeFromFragment by dedicated tests and story 05 will also use them. All exports from src/encoder/varint.ts and src/encoder/base64.ts are tested and used by index.ts. TEXT_ENCODER/TEXT_DECODER are both used. No dead code.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-04-02",
+      "category": "code_quality",
+      "question": "Are there any parallel/duplicate implementations of encoding or base64 logic?",
+      "answer": "No. URL-safe base64 lives exclusively in src/encoder/base64.ts. Varint encoding lives exclusively in src/encoder/varint.ts. The main encoder/index.ts imports from both. No inline implementations elsewhere.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-04-03",
+      "category": "architecture_compliance",
+      "question": "Is the module pure TypeScript with no browser APIs (AC-012 — no network)?",
+      "answer": "Yes. src/encoder/index.ts, base64.ts, varint.ts use only TextEncoder/TextDecoder (available in MV3 service workers, Node 22, and browsers — no network). No fetch, XHR, or external service calls. The clipboard write (navigator.clipboard.writeText) is NOT in encoder — it belongs to the side-panel UI layer which calls toUrlFragment() and writes the result. This correctly separates concerns.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-04-04",
+      "category": "testing",
+      "question": "Are all assigned ACs (AC-008, AC-009, AC-010) demonstrably satisfied?",
+      "answer": "AC-008 (Copy URL writes URL with exactly one extension fragment): toUrlFragment tests 'returns URL with exactly one # character', 'fragment starts with h1=', 'strips existing extension fragment'. File: test/unit/encoder.test.ts:159-233. AC-009 (URL-safe base64 with version indicator): tests 'first byte of PAYLOAD_VERSION (0x01)', 'output contains only URL-safe chars', 'base64 payload after h1= has no = padding', property test 'output matches /^[A-Za-z0-9_-]*$/'. File: test/unit/encoder.test.ts:88-130 and encoder.property.test.ts:68-95. AC-010 (oversized payload blocks copy): tests 'returns too_large error when fragment payload exceeds 6144 bytes', 'does not write to clipboard on too_large error'. File: test/unit/encoder.test.ts:234-257.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-04-05",
+      "category": "testing",
+      "question": "Is there any regression against the 149-test baseline?",
+      "answer": "No. Total suite is 202 tests, 0 failures. The 2 scaffold tests that checked encoder stubs throwing were updated to verify real implementations work. All 149 original tests still pass.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-04-06",
+      "category": "spec_alignment",
+      "question": "Does decodeFromFragment return null for malformed/corrupted payloads without throwing (AC-023 precondition)?",
+      "answer": "Yes. decodeFromFragment() wraps decodeBase64Url() and decode() in try/catch, returning null on any error. Tests: 'returns null for malformed base64', 'returns null for non-extension fragment', 'returns null for corrupted payload'. Story 05 will use this safe-failure path to implement AC-023. src/encoder/index.ts:117-128.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-04-07",
+      "category": "cross_browser_safety",
+      "question": "Is the encoder free of Chrome-only or Firefox-only APIs?",
+      "answer": "Yes. TextEncoder/TextDecoder are part of the WHATWG Encoding spec available in all modern browsers and Node 22. No chrome.* or browser.* namespace calls anywhere in the encoder modules. The encoder is a pure library module with zero browser-specific dependencies.",
+      "status": "pass"
+    }
+  ],
+  "overall_status": "pass"
+}

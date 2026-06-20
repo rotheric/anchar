@@ -1,0 +1,56 @@
+{
+  "story_id": "05",
+  "verified_at": "2026-04-21T23:59:00Z",
+  "verification_questions": [
+    {
+      "id": "VQ-05-01",
+      "category": "code_quality",
+      "question": "Is there any dead code — unused functions, imports, or variables?",
+      "answer": "No. All exports from src/replay/state.ts (extractPageText, buildReplayState, navigateNext, navigatePrev, isPrevDisabled, isNextDisabled) are exercised by tests and used by content-script/index.ts and side-panel/index.ts. All exports from src/replay/detector.ts (detectAndDecode) are tested. All exports from src/highlight-renderer/index.ts (activateHighlight, deactivateAllHighlights, scrollHighlightIntoView) are tested. No dead code.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-05-02",
+      "category": "code_quality",
+      "question": "Is the single-active-highlight invariant (AC-015) enforced architecturally?",
+      "answer": "Yes. activateHighlight() calls deactivateAllHighlights() before injecting the new <mark>. deactivateAllHighlights() removes all elements matching mark.anchar-highlight-active via querySelectorAll, unwrapping each via replaceWith(). Integration test 'removes previous highlight before adding new one (AC-015)' confirms exactly one mark exists after calling activateHighlight twice. src/highlight-renderer/index.ts.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-05-03",
+      "category": "architecture_compliance",
+      "question": "Does the decode pipeline make zero network calls (AC-012)?",
+      "answer": "Yes. detectAndDecode() calls parseExtensionFragment() (string operations) and decodeFromFragment() (base64 decode + binary parse), both pure functions. buildReplayState() calls resolveAnchor() (string search), also pure. No fetch, XHR, or chrome.runtime calls anywhere in the decode/replay pipeline. Verified structurally by the test 'decoded items are available locally without network (AC-012)'.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-05-04",
+      "category": "testing",
+      "question": "Are all assigned ACs (AC-011, AC-012, AC-014, AC-015, AC-016, AC-017, AC-018, AC-019, AC-023, AC-024) demonstrably satisfied?",
+      "answer": "AC-011 (detect extension fragment on page load): detectAndDecode tests 'successfully detects and decodes a valid extension URL'. AC-012 (no network): pure decode pipeline, confirmed by structural test. AC-014 (resolve items, skip unmatched): buildReplayState tests 'multiple unique matches all resolved', 'unmatched items silently skipped'. AC-015 (exactly one highlight): activateHighlight integration tests. AC-016/AC-017 (Next/Prev advance/decrement): navigation tests. AC-018/AC-019 (Prev/Next disabled at boundaries): edge detection tests. AC-023 (safe failure): detectAndDecode returns decode_error for corrupted payload, activateHighlight with invalid offset does not throw. AC-024 (zero-match UX): buildReplayState returns zero_match status when no items match.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-05-05",
+      "category": "testing",
+      "question": "Is there any regression against the 202-test baseline?",
+      "answer": "No. Total suite is 239 tests, 0 failures. The 1 scaffold test that checked highlight-renderer stub throwing 'story 05' was updated to verify the real implementation is a function. The side-panel and capture-list-cycle integration tests were updated to use the new FullPanelState shape (getState().capture.*). All 202 original tests still pass.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-05-06",
+      "category": "architecture_compliance",
+      "question": "Does the DOM highlighter correctly map normalized offsets back to raw DOM positions?",
+      "answer": "Yes. buildSegmentMap() walks TextNodes via TreeWalker, recording raw character positions and which characters survive normalize(). normToRawOffset() uses this map to translate a normalized offset (character count in normalized string) to the raw DOM TextNode + offset. findDomRange() converts a normalized offset+length pair to a DOM Range by calling normToRawOffset twice. This handles inline elements correctly since adjacent text nodes are concatenated in normalizing order. src/highlight-renderer/index.ts.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-05-07",
+      "category": "spec_alignment",
+      "question": "Is the FullPanelState shape a clean composition of capture + replay without duplicating fields?",
+      "answer": "Yes. FullPanelState { capture: PanelState; replay: ReplayState | null; replayStatus: string; copyStatus: string } nests PanelState without flattening it. All callers updated to use getState().capture.items and getState().capture.statusMessage. No field duplication or aliasing. src/side-panel/index.ts:15-20.",
+      "status": "pass"
+    }
+  ],
+  "overall_status": "pass"
+}

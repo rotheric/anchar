@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-04-21T00:00:00Z",
+  "scope": "greenfield",
+  "summary": "Greenfield project. Repo contains only a spec (specs/spec.md) and a .clauded.yaml VM config. No existing source code, no package.json, no test harness, no build tooling. Implementation starts from scratch.",
+  "existing_artifacts": {
+    "spec": "specs/spec.md",
+    "clauded_vm_config": ".clauded.yaml",
+    "git": "master branch, no prior commits for source"
+  },
+  "runtime_environment": {
+    "node": "22",
+    "playwright_browsers": ["chromium", "firefox", "webkit"],
+    "frameworks_available": ["claude-code", "codex", "playwright"]
+  },
+  "similar_features": {
+    "in_repo": "none — greenfield",
+    "reference_patterns_external": [
+      "W3C Text Fragments (spec URL fragment `#:~:text=...`) — conceptually similar prefix/suffix anchoring via `prefix-,start,end,-suffix`.",
+      "Hypothes.is fuzzy-anchoring — different goal (fuzzy), uses DOM anchors; not used here (prototype is exact-normalized only).",
+      "Mozilla DOM Range + Selection APIs — live selection capture.",
+      "`rangy` library — historical DOM range polyfill; not required on modern browsers."
+    ]
+  },
+  "architecture_observations": {
+    "suggested_modules_from_spec_section_11": [
+      "selection capture",
+      "normalization",
+      "anchor minimization/disambiguation",
+      "payload encoder/decoder",
+      "replay resolver",
+      "highlight renderer",
+      "side-panel state management",
+      "browser integration adapters"
+    ],
+    "browser_extension_model": "MV3 (Manifest V3) for both Chrome and Firefox. Firefox MV3 side panel uses `sidebar_action` (MV2 style) OR `sidePanel` equivalent — needs per-browser adapter. Chrome uses chrome.sidePanel API. Shared core + thin packaging per browser (matches spec 3.2).",
+    "content_script_vs_side_panel_split": "Content script owns DOM selection + highlight rendering + scroll. Side panel owns state, list, copy, replay controls. They communicate via runtime messages (browser.runtime / chrome.runtime)."
+  },
+  "testing_and_conventions": {
+    "test_framework": "To be chosen by architect. Sensible defaults: Vitest (fast, ESM-native, TS-first) for unit/integration; Playwright for e2e against packaged extensions. fast-check for property tests (per skills/languages/javascript-typescript.md).",
+    "build_tooling": "To be chosen. Sensible defaults: TypeScript 5 strict, Vite or tsup for bundling extension entry points, web-ext for Firefox packaging.",
+    "existing_conventions": "none — greenfield. Architect defines TS strict, ESLint, Prettier."
+  },
+  "recommended_defaults_from_spec_section_18": [
+    "URL-safe base64 without padding",
+    "payload version 1",
+    "side panel as the only required primary UI",
+    "keyboard shortcut plus side-panel add button for storing selections",
+    "copy disabled when there are zero valid selections",
+    "user-defined order is authoritative for replay",
+    "unmatched fragments are silently skipped, with summary status shown in panel",
+    "only one active highlight visible at a time",
+    "no DOM-position fallback in prototype",
+    "no network communication of any kind for core functionality"
+  ],
+  "open_implementation_decisions_to_resolve": [
+    "exact binary payload layout (recommend: version byte | count varint | per-fragment {selected_len varint, prefix_len varint, suffix_len varint, utf8 bodies})",
+    "exact URL fragment marker format (recommend: `#h1=<urlsafe-b64-no-padding>` — the `h1=` prefix acts as both marker and version hint and avoids colliding with raw text fragments or plain anchors)",
+    "exact normalization algorithm (recommend: NFC, collapse whitespace to single space, trim, lowercase ASCII punctuation folded to a single canonical class — architect must document)",
+    "max context window sizes (recommend: prefix/suffix up to 32 chars each, grown only until unique)",
+    "max payload/URL size (recommend: 8 KB total URL, ~6 KB fragment budget)",
+    "side-panel reorder interaction pattern (recommend: up/down buttons for prototype simplicity; drag-drop is nice-to-have)"
+  ]
+}

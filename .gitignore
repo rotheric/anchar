@@ -1,0 +1,21 @@
+node_modules/
+dist/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+.eslintcache
+playwright-report/
+test-results/
+.DS_Store
+*~
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+
+# Local dev-environment config (clauded VM definition, machine-specific paths)
+.clauded.yaml
+
+# Local Claude Code settings (machine-specific permissions/overrides)
+.claude/

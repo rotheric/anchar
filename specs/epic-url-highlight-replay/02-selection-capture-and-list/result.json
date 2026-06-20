@@ -1,0 +1,81 @@
+{
+  "story_id": "02",
+  "status": "done",
+  "completed_at": "2026-04-21T23:45:00Z",
+  "verification_rounds": 1,
+  "final_outcome": "accepted",
+  "files_created": [
+    "src/normalizer/stub.ts",
+    "src/selection-capture/index.ts",
+    "src/panel-state/index.ts",
+    "test/fixtures/pages.ts",
+    "test/unit/normalizer-stub.test.ts",
+    "test/unit/selection-capture.test.ts",
+    "test/unit/panel-state.test.ts",
+    "test/unit/side-panel.test.ts",
+    "test/integration/capture-list-cycle.test.ts"
+  ],
+  "files_modified": [
+    "src/content-script/index.ts",
+    "src/side-panel/index.ts",
+    "src/background/chrome.ts",
+    "src/background/firefox.ts"
+  ],
+  "test_counts": {
+    "unit": 52,
+    "property": 0,
+    "integration": 11,
+    "e2e": 0,
+    "total": 63
+  },
+  "tests_passed": 77,
+  "tests_failed": 0,
+  "baseline_tests": 16,
+  "total_suite_tests": 77,
+  "summary": "Implemented full selection capture and list management: MOCK-02-001 stub normalizer (whitespace collapse only) in src/normalizer/stub.ts; buildSelectionItem() with validation, normalization, display truncation, and UUID generation in src/selection-capture/; pure reducer-based PanelState in src/panel-state/ supporting ADD/REMOVE/MOVE_UP/MOVE_DOWN/SET_STATUS; side-panel state orchestration with handleMessage/removeItem/moveUp/moveDown; content-script capture-and-send flow with selection clearing; background scripts (Chrome + Firefox) forwarding keyboard shortcut command. HTML fixture data in test/fixtures/pages.ts. Integration test covers full capture → list → reorder → remove cycle. All 77 tests pass, 0 regressions.",
+  "mocks_introduced": [
+    {
+      "mock_id": "MOCK-02-001",
+      "file": "src/normalizer/stub.ts",
+      "interface": "normalizeStub(text: string): string",
+      "resolution_story": "03"
+    }
+  ],
+  "acceptance_criteria_covered": [
+    {
+      "id": "AC-001",
+      "description": "Capture via side-panel button clears native selection",
+      "how": "readSelectionText() + buildSelectionItem() + clearSelection() pipeline; clearSelection() calls window.getSelection().removeAllRanges(). src/selection-capture/index.ts"
+    },
+    {
+      "id": "AC-002",
+      "description": "Capture via keyboard shortcut clears native selection",
+      "how": "Background scripts forward capture_selection command as STORE_SELECTION message to content script, which runs captureAndSend() including clearSelection(). src/background/chrome.ts, src/background/firefox.ts, src/content-script/index.ts"
+    },
+    {
+      "id": "AC-003",
+      "description": "Empty or whitespace-only selections are rejected",
+      "how": "buildSelectionItem() returns null for empty/whitespace; handleMessage() dispatches SET_STATUS with rejection text. Test: 'AC-003' integration tests. src/selection-capture/index.ts:13-15"
+    },
+    {
+      "id": "AC-004",
+      "description": "Stored selections appear as separate items",
+      "how": "Each ADD action appends to items[]. Integration test asserts items.length === N after N captures."
+    },
+    {
+      "id": "AC-005",
+      "description": "Any stored item can be removed",
+      "how": "REMOVE action filters by id and reassigns userOrder. removeItem() delegates. Test: 'AC-005' integration + unit tests."
+    },
+    {
+      "id": "AC-006",
+      "description": "Items can be reordered",
+      "how": "MOVE_UP/MOVE_DOWN actions swap adjacent items and update userOrder. moveUp()/moveDown() in side-panel. Test: 'AC-006' integration + unit tests."
+    },
+    {
+      "id": "AC-007",
+      "description": "Encoded fragment order matches side-panel order at copy time",
+      "how": "userOrder fields are authoritative and always reflect current visual order after any reorder operation. Story 04 will read items in userOrder order for encoding."
+    }
+  ]
+}

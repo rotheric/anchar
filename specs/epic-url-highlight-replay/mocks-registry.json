@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-04-21T00:00:00Z",
+  "updated_at": "2026-04-21T00:00:00Z",
+  "mocks": [
+    {
+      "mock_id": "MOCK-02-001",
+      "description": "Stub normalizer that collapses whitespace and trims but does not apply full punctuation folding, inline-element flattening, or prefix/suffix minimization.",
+      "interface_mocked": "normalize(text: string): string",
+      "introduced_in_story": "02",
+      "stub_file": "src/normalizer/stub.ts",
+      "resolved_in_story": "03",
+      "resolution_file": "src/normalizer/index.ts",
+      "resolution_method": "src/selection-capture/index.ts now imports normalize() from src/normalizer/index.ts instead of normalizeStub from src/normalizer/stub.ts",
+      "status": "resolved"
+    }
+  ],
+  "all_resolved": true
+}

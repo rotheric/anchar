@@ -1,0 +1,94 @@
+{
+  "story_id": "05",
+  "status": "done",
+  "completed_at": "2026-04-22T00:21:00Z",
+  "verification_rounds": 1,
+  "final_outcome": "accepted",
+  "files_created": [
+    "src/replay/state.ts",
+    "src/replay/detector.ts",
+    "src/replay/text-map.ts",
+    "test/integration/replay-state.test.ts",
+    "test/integration/highlight-renderer.test.ts",
+    "test/fixtures/replay-pages.ts"
+  ],
+  "files_modified": [
+    "src/highlight-renderer/index.ts",
+    "src/side-panel/index.ts",
+    "src/content-script/index.ts",
+    "src/shared/types.ts",
+    "test/unit/scaffold.test.ts",
+    "test/unit/side-panel.test.ts",
+    "test/integration/capture-list-cycle.test.ts"
+  ],
+  "test_counts": {
+    "unit": 0,
+    "property": 0,
+    "integration": 43,
+    "e2e": 0,
+    "total": 43
+  },
+  "tests_passed": 245,
+  "tests_failed": 0,
+  "baseline_tests": 202,
+  "total_suite_tests": 245,
+  "summary": "Implemented full decode-replay-and-highlight pipeline per architecture spec. src/replay/detector.ts: detectAndDecode() safe-failure wrapper. src/replay/state.ts: extractPageText() via SHOW_ALL TreeWalker (SHOW_TEXT mask buggy in happy-dom — fixed by SHOW_ALL + manual nodeType check in loop), buildReplayState(), navigateNext/Prev, isPrev/NextDisabled. src/replay/text-map.ts: buildTextMap() builds TextSegment[] mapping raw text nodes to normalized page text offsets; normRangeToDOM() converts (normOffset, normLength) to DOM Range. src/highlight-renderer/index.ts: activate(range) wraps DOM Range in <mark class='anchar-highlight-active'>; deactivate() unwraps + restores text nodes; deactivateAllHighlights() defensive sweep; scrollHighlightIntoView(); CSS injected via plain <style> tag (not adoptedStylesheets — Firefox < 101 compatibility per spec comment). src/side-panel/index.ts: FullPanelState, new message types (REPLAY_DECODE_FAILED, REPLAY_SEQUENCE_READY, ACTIVATE_REPLAY_ITEM), replayNext/Prev() returns index, isZeroMatch() for hidden Prev/Next. src/content-script/index.ts: builds text map, resolves Ranges locally in _ranges[], handles ACTIVATE_REPLAY_ITEM. 43 new integration tests including text-map unit tests and 500ms performance sanity test. All 245 tests pass, 0 regressions.",
+  "architecture_notes": [
+    "Content script holds DOM Ranges (live objects, not serializable) in _ranges[] indexed same as ReplayState.matchedItems",
+    "Side panel sends ACTIVATE_REPLAY_ITEM {index} to content script; content script calls activate(_ranges[index].cloneRange())",
+    "CSS injected via plain <style id='anchar-highlight-style'> tag — not adoptedStylesheets due to Firefox < 101 quirks",
+    "happy-dom FILTER_SKIP bug: TreeWalker custom filter with FILTER_SKIP for element nodes fails to traverse into children — fixed by SHOW_ALL + FILTER_ACCEPT everywhere + manual nodeType check in loop body"
+  ],
+  "acceptance_criteria_covered": [
+    {
+      "id": "AC-011",
+      "description": "Extension detects and decodes its own fragment on page load",
+      "how": "runReplayDetection() on DOMContentLoaded reads location.hash, calls detectAndDecode(), sends REPLAY_DATA_READY or REPLAY_DECODE_FAILED. src/content-script/index.ts"
+    },
+    {
+      "id": "AC-012",
+      "description": "Decoded items available locally without network",
+      "how": "Pure decode pipeline. No fetch/XHR. Structurally verified."
+    },
+    {
+      "id": "AC-014",
+      "description": "All matched items resolved; unmatched silently skipped",
+      "how": "buildReplayState() only includes status='matched' items. src/replay/state.ts"
+    },
+    {
+      "id": "AC-015",
+      "description": "Exactly one <mark class='anchar-highlight-active'> at any time",
+      "how": "activate() calls deactivate() before wrapping. Verified by integration tests."
+    },
+    {
+      "id": "AC-016",
+      "description": "Next advances to next matched item",
+      "how": "navigateNext() + replayNext() returns index for ACTIVATE_REPLAY_ITEM."
+    },
+    {
+      "id": "AC-017",
+      "description": "Prev goes to previous matched item",
+      "how": "navigatePrev() + replayPrev() returns index for ACTIVATE_REPLAY_ITEM."
+    },
+    {
+      "id": "AC-018",
+      "description": "Prev disabled/hidden at first item or zero-match",
+      "how": "isPrevButtonDisabled() + isZeroMatch(). Zero-match: Prev/Next hidden (isZeroMatch). src/side-panel/index.ts"
+    },
+    {
+      "id": "AC-019",
+      "description": "Next disabled/hidden at last item or zero-match",
+      "how": "isNextButtonDisabled() + isZeroMatch()."
+    },
+    {
+      "id": "AC-023",
+      "description": "Corrupted fragment decode-error UX; invalid range does not throw",
+      "how": "detectAndDecode() returns decode_error → panel shows 'Fragment could not be decoded'. activate() try/catch around surroundContents. src/highlight-renderer/index.ts"
+    },
+    {
+      "id": "AC-024",
+      "description": "Zero-match: 'No selections could be resolved on this page'; Prev/Next hidden",
+      "how": "buildReplayState() zero_match status. replayStatusText() returns correct message. isZeroMatch() for hidden Prev/Next. src/side-panel/index.ts"
+    }
+  ]
+}

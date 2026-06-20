@@ -1,0 +1,56 @@
+{
+  "story_id": "01",
+  "verified_at": "2026-04-21T00:00:00Z",
+  "verification_questions": [
+    {
+      "id": "VQ-01-01",
+      "category": "code_quality",
+      "question": "Is there any dead code — unused imports, functions, or variables — in the scaffold modules?",
+      "answer": "No. Each stub module exports only the functions it declares. The `_`-prefixed parameters in stubs are intentional (unused by design in stubs). The browser-adapter exports both chromeAdapter and firefoxAdapter — both are needed for story 06. The shared/types.ts exports are all consumed by later stories via the established seams.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-01-02",
+      "category": "code_quality",
+      "question": "Are there any parallel implementations or redundant stub definitions?",
+      "answer": "No. Each stub lives in exactly one module. The normalizer stub is in src/normalizer/index.ts; the encoder stub is in src/encoder/index.ts; the resolver stub is in src/resolver/index.ts; the highlight-renderer stub is in src/highlight-renderer/index.ts. No duplication.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-01-03",
+      "category": "architecture_compliance",
+      "question": "Does the module structure match spec section 11 suggested modules?",
+      "answer": "Yes. All 8 modules from spec section 11 have stub files: selection-capture (src/content-script/), normalization (src/normalizer/), anchor-minimization/disambiguation (src/resolver/), payload-encoder/decoder (src/encoder/), replay-resolver (src/resolver/), highlight-renderer (src/highlight-renderer/), side-panel-state (src/side-panel/), browser-integration-adapters (src/adapters/).",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-01-04",
+      "category": "testing",
+      "question": "Do tests cover all AC-025-relevant scaffold elements — config constants, stub contract, manifests?",
+      "answer": "Yes. The smoke test suite (test/unit/scaffold.test.ts) covers: all 7 shared config constants and their relationships (8 tests), all 6 stub modules throw with correct story-number messages (6 tests), both manifests have correct MV3 structure including sidePanel/sidebar_action and commands (2 tests). Total: 16 tests, all passing.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-01-05",
+      "category": "spec_alignment",
+      "question": "Is AC-025 (all core behavior works without any backend service) demonstrably grounded in the scaffold?",
+      "answer": "Yes. The scaffold establishes the architectural constraints for offline operation: (1) src/shared/config.ts documents FRAGMENT_MARKER, PAYLOAD_VERSION, MAX_URL_BYTES, MAX_FRAGMENT_PAYLOAD_BYTES — all local constants. (2) No network dependencies in any module. (3) The browser-adapter uses only browser extension APIs (sidePanel/sidebarAction), not external services. Spec section 10.3/10.4 'no network communication' is structurally enforced by having no fetch/XHR in any module. File: src/shared/config.ts:1-50.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-01-06",
+      "category": "cross_browser_safety",
+      "question": "Are Chrome-specific and Firefox-specific APIs isolated in the adapter module and not used in shared core?",
+      "answer": "Yes. src/adapters/browser-adapter.ts is the only file that references chrome.sidePanel and browser.sidebarAction. All shared modules (normalizer, encoder, resolver, highlight-renderer, types, config) are pure TypeScript with no browser API references. The Chrome and Firefox manifests are in packaging/chrome/ and packaging/firefox/ respectively.",
+      "status": "pass"
+    },
+    {
+      "id": "VQ-01-07",
+      "category": "spec_alignment",
+      "question": "Are all decisions from exploration.json section open_implementation_decisions_to_resolve committed to with documented defaults?",
+      "answer": "Yes. All 6 open decisions are committed in src/shared/config.ts with inline documentation: (1) payload layout: varint-based binary documented in config.ts header comment; (2) fragment marker: FRAGMENT_MARKER='h1=' with rationale comment; (3) normalization algorithm: documented in config.ts NFC+whitespace+punctuation comment block; (4) max context window: MAX_CONTEXT_CHARS=32; (5) max payload/URL: MAX_FRAGMENT_PAYLOAD_BYTES=6144, MAX_URL_BYTES=8192; (6) reorder UI: up/down buttons documented in stories.json and referenced in side-panel stub comment.",
+      "status": "pass"
+    }
+  ],
+  "overall_status": "pass"
+}

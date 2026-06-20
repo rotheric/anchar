@@ -1,0 +1,303 @@
+{
+  "epic_name": "url-highlight-replay",
+  "created_at": "2026-04-21T00:00:00Z",
+  "total_stories": 6,
+  "story_order": ["01", "02", "03", "04", "05", "06"],
+  "dependency_notes": "Story 01 (project-scaffold) is a prerequisite for all other stories — it establishes TypeScript strict, Vitest, fast-check, Vite/tsup build, and the shared MV3 manifest skeleton that every story builds on. Story 03 (normalization-and-anchoring) is a prerequisite for story 05 (decode-replay-and-highlight) because the replay resolver delegates to the normalization and prefix/suffix disambiguation modules defined in 03. Story 02 (selection-capture-and-list) is independent of 03 and 04 — it only needs the scaffold and may introduce a stub normalizer that story 03 replaces. Story 04 (encoding-and-copy-url) requires the SelectionItem model from story 02 but is otherwise independent of 03. Story 05 requires 03 and 04 (for the decoded payload format). Story 06 (cross-browser-packaging-and-e2e) requires all prior stories to be complete before packaging and running the full Playwright e2e suite. Recommended implementation order: 01 → 02 → 03 → 04 → 05 → 06.",
+  "mock_resolution_plan": "Story 02 introduces MOCK-02-001 (stub normalizer) so the capture flow can run before the real normalizer exists. Story 03 resolves MOCK-02-001 by replacing the stub with the real normalization pipeline. No mocks survive beyond story 05.",
+  "seams": [
+    {
+      "data": "SelectionItem (normalized text, prefix, suffix, display text)",
+      "source": {
+        "story": "02",
+        "artifact": "SelectionItem[]"
+      },
+      "destination": {
+        "story": "04",
+        "artifact": "payload encoder input"
+      }
+    },
+    {
+      "data": "normalization and disambiguation functions",
+      "source": {
+        "story": "03",
+        "artifact": "normalize(), minimizeContext(), resolveAnchor()"
+      },
+      "destination": {
+        "story": "05",
+        "artifact": "replay resolver"
+      }
+    },
+    {
+      "data": "decoded SelectionItem[]",
+      "source": {
+        "story": "04",
+        "artifact": "decode() return value"
+      },
+      "destination": {
+        "story": "05",
+        "artifact": "replay sequence builder"
+      }
+    }
+  ],
+  "stories": [
+    {
+      "id": "01",
+      "name": "project-scaffold",
+      "title": "Project Scaffold: TypeScript, Vitest, fast-check, Build Tooling, MV3 Skeleton",
+      "description": "Establish the greenfield project baseline: TypeScript 5 strict, Vitest (ESM-native, faster than Jest), fast-check for property testing, Vite or tsup for bundling extension entry points, web-ext for Firefox packaging, shared MV3 manifest skeleton, and per-browser adapter stubs (chrome.sidePanel / browser.sidebarAction). No feature logic is implemented — only toolchain, config, and empty module skeletons that subsequent stories fill in.",
+      "acceptance_criteria": ["AC-025"],
+      "scope": {
+        "includes": [
+          "package.json with TypeScript 5, Vitest, fast-check, Vite/tsup, web-ext, Playwright devDependencies",
+          "tsconfig.json with strict mode enabled, ESM output, ES2022 target",
+          "ESLint + Prettier configuration",
+          "Vitest config with coverage enabled",
+          "MV3 manifest.json template shared between Chrome and Firefox builds",
+          "Per-browser adapter stubs: chrome/ and firefox/ packaging directories",
+          "Empty module stubs for: normalizer, encoder, resolver, highlight-renderer, side-panel, content-script",
+          "Build scripts: build:chrome, build:firefox producing unpacked extension directories",
+          "CI-ready test script (vitest run)",
+          "One smoke test asserting the scaffold builds without errors"
+        ],
+        "excludes": [
+          "Any feature implementation beyond empty stubs",
+          "Real manifest permissions beyond what MV3 requires",
+          "Playwright e2e tests (story 06)",
+          "Real browser packaging artifacts (story 06)"
+        ]
+      },
+      "complexity": "medium",
+      "status": "done",
+      "notes": "Prefer Vitest over Jest (ESM-native, no transform config needed, faster). Use tsup for library bundles (normalizer, encoder, resolver) and Vite for side-panel UI. Exploration.json recommends: URL fragment marker `#h1=<b64>`, payload version byte 1, prefix/suffix max 32 chars, 8 KB URL / 6 KB fragment budget — document these as named constants in a shared config module created here."
+    },
+    {
+      "id": "02",
+      "name": "selection-capture-and-list",
+      "title": "Selection Capture and List Management",
+      "description": "Implement the capture flow end-to-end: content script reads the live DOM selection via Selection/Range APIs, normalizes it using a stub normalizer (replaced by story 03), builds a SelectionItem, sends it to the side panel via runtime messaging, stores it in panel state. Side panel renders the capture list with text preview, remove button, and up/down reorder buttons. Keyboard shortcut command wired to the same store action. After storing, content script clears the native browser selection.",
+      "acceptance_criteria": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005", "AC-006", "AC-007"],
+      "scope": {
+        "includes": [
+          "Content script: readSelection(), buildSelectionItem(), clearSelection() using window.getSelection()",
+          "Runtime message protocol: STORE_SELECTION request/response between content script and side panel",
+          "Side panel state management: add, remove, reorder (up/down buttons) for SelectionItem[]",
+          "Side panel UI: list rendering with displayText preview, remove button, move-up/move-down buttons",
+          "Keyboard shortcut: commands entry in manifest wired to store action",
+          "Selection validation: reject empty, reject whitespace-only, reject unsupported pages",
+          "Status area: 'Selection stored', 'Selection rejected', 'Unsupported page' messages",
+          "Unit tests for buildSelectionItem, reorder logic, validation",
+          "Integration test: capture → list → reorder → remove cycle",
+          "Stub normalizer (MOCK-02-001) that does minimal whitespace collapse only"
+        ],
+        "excludes": [
+          "Real normalization pipeline (story 03)",
+          "Prefix/suffix disambiguation (story 03)",
+          "URL encoding and Copy URL (story 04)",
+          "Replay and highlight (story 05)",
+          "Cross-browser packaging (story 06)",
+          "Drag-and-drop reorder (up/down buttons are sufficient for prototype)"
+        ]
+      },
+      "complexity": "high",
+      "status": "done",
+      "introduces_mocks": [
+        {
+          "mock_id": "MOCK-02-001",
+          "description": "Stub normalizer that collapses whitespace and trims but does not apply full punctuation folding, inline-element flattening, or prefix/suffix minimization. Used by selection capture until story 03 delivers the real pipeline.",
+          "interface_mocked": "normalize(text: string): string",
+          "resolution_story": "03"
+        }
+      ],
+      "test_fixtures": [
+        {
+          "fixture_id": "FIXTURE-02-001",
+          "description": "Static HTML pages for unit testing selection capture: includes repeated phrases, nested inline elements, punctuation variants, multi-paragraph text",
+          "interface": "HTML string fixtures consumed by Vitest DOM environment (jsdom/happy-dom)",
+          "reason": "Permanent test fixtures required for deterministic unit and integration tests of selection capture and list management",
+          "permanent": true
+        }
+      ],
+      "notes": "SelectionItem model fields: id (uuid), displayText, selectedTextNormalized, prefixContextNormalized, suffixContextNormalized, captureOrder, userOrder, status ('ready' | 'ambiguous' | 'unmatched' | 'invalid'). prefixContextNormalized and suffixContextNormalized are set to empty strings by the stub normalizer — story 03 fills them in via the minimization algorithm."
+    },
+    {
+      "id": "03",
+      "name": "normalization-and-anchoring",
+      "title": "Text Normalization, Prefix/Suffix Minimization, and Disambiguation",
+      "description": "Implement the shared normalization pipeline and anchor minimization/disambiguation logic as a pure-logic module (no DOM, no browser APIs). Normalization: NFC, whitespace collapse, trim, punctuation folding to a canonical class, inline-element boundary flattening (operates on extracted text strings). Prefix/suffix minimization: given page text and target occurrence, grow prefix/suffix windows from 0 until the triple (prefix + selectedText + suffix) uniquely identifies exactly one occurrence; cap at 32 chars each. Disambiguation: return the matched occurrence, or flag as ambiguous if uniqueness cannot be achieved. Resolves MOCK-02-001. This story is heavily property-tested with fast-check.",
+      "acceptance_criteria": ["AC-013", "AC-020", "AC-021", "AC-022"],
+      "scope": {
+        "includes": [
+          "normalize(text: string): string — NFC, whitespace collapse, trim, punctuation folding",
+          "flattenPageText(domTextNodes: string[]): string — joins text node content through normalization",
+          "minimizeContext(pageText, selectedText, occurrenceOffset, maxWindow=32): {prefix, suffix}",
+          "resolveAnchor(pageText, selectedTextNorm, prefixNorm, suffixNorm): ResolveResult",
+          "ResolveResult type: { status: 'matched' | 'unmatched' | 'ambiguous', offset?: number, length?: number }",
+          "Replacement of MOCK-02-001 stub in story 02's capture flow with real normalize()",
+          "fast-check property tests: normalization idempotency, whitespace collapse, punctuation folding, round-trip disambiguation",
+          "Unit tests: inline-element boundary cases, repeated phrases, short text requiring long context",
+          "Documented normalization rules in code (exact character transforms)"
+        ],
+        "excludes": [
+          "DOM traversal (operates on extracted text strings only; DOM extraction is content script responsibility)",
+          "Binary payload encoding (story 04)",
+          "Highlight rendering or replay controls (story 05)",
+          "Fuzzy/semantic matching",
+          "DOM-position anchoring"
+        ]
+      },
+      "complexity": "high",
+      "status": "done",
+      "mock_dependencies": ["MOCK-02-001"],
+      "test_fixtures": [
+        {
+          "fixture_id": "FIXTURE-03-001",
+          "description": "Text corpora for property tests: repeated phrases, punctuation variants (curly/straight quotes, em-dash vs hyphen), multi-whitespace strings, Unicode normalization edge cases (NFC vs NFD), inline-element boundary text sequences",
+          "interface": "string[] arrays of raw and normalized text pairs, used as fast-check arbitraries",
+          "reason": "Permanent fixture data required for reproducible property-based tests of the normalization pipeline",
+          "permanent": true
+        }
+      ],
+      "notes": "Exploration.json recommended defaults: NFC, collapse whitespace to single space, trim, lowercase ASCII punctuation folded to a single canonical class. Prefix/suffix max 32 chars, grown only until unique. Architect must document the exact punctuation folding table in code. This module is a prerequisite for story 05 — the replay resolver imports resolveAnchor() directly."
+    },
+    {
+      "id": "04",
+      "name": "encoding-and-copy-url",
+      "title": "Binary Payload Encoding, URL Fragment Generation, and Copy URL",
+      "description": "Implement the version-1 binary payload layout, URL-safe base64 encoding (no padding), fragment marker, and the Copy URL button. The encoder takes SelectionItem[] (in user-defined order) and produces a URL fragment string. The decoder inverts this. Enforce the 6 KB fragment / 8 KB total URL size budget. Wire the Copy URL button in the side panel: disabled when list is empty or payload exceeds limit, writes the full URL to clipboard on success, shows status messages for success and oversized-payload error.",
+      "acceptance_criteria": ["AC-008", "AC-009", "AC-010"],
+      "scope": {
+        "includes": [
+          "Version-1 binary payload layout: version byte (0x01) | fragment count varint | per-fragment {selectedLen varint, prefixLen varint, suffixLen varint, utf8 bodies}",
+          "encode(items: SelectionItem[]): Uint8Array",
+          "decode(bytes: Uint8Array): SelectionItem[]",
+          "toUrlFragment(items: SelectionItem[], baseUrl: string): string — produces `<baseUrl>#h1=<urlsafe-b64>`",
+          "URL-safe base64 (RFC 4648 §5) without padding",
+          "Fragment marker: `h1=` prefix (version hint, avoids collision with plain anchors and Text Fragment spec `#:~:text=`)",
+          "Size enforcement: throw/return error if encoded fragment > 6144 bytes or full URL > 8192 bytes",
+          "Copy URL button: reads SelectionItem[] from panel state, calls toUrlFragment(), writes to navigator.clipboard.writeText()",
+          "Existing-fragment handling: strip previous extension-managed fragment before appending new one",
+          "Status messages: 'URL copied', 'Selection set too large — reduce number or length of selections'",
+          "Unit tests: encode/decode round-trip, version byte check, base64 character set validation, size limit enforcement",
+          "Property tests (fast-check): encode ∘ decode === identity for valid inputs, output only url-safe chars"
+        ],
+        "excludes": [
+          "Normalization logic (story 03)",
+          "Replay and highlight (story 05)",
+          "Cross-browser packaging (story 06)",
+          "Multi-version decode (only version 1 required for prototype)",
+          "Server-side shortening"
+        ]
+      },
+      "complexity": "medium",
+      "status": "done",
+      "test_fixtures": [
+        {
+          "fixture_id": "FIXTURE-04-001",
+          "description": "Pre-computed binary payload byte sequences and their expected base64 representations for encode/decode determinism tests, including boundary cases (0 items, max-size item, oversized)",
+          "interface": "{ items: SelectionItem[], expectedFragment: string }[] test vectors",
+          "reason": "Permanent test vectors needed to detect encoding regressions across refactors",
+          "permanent": true
+        }
+      ],
+      "notes": "Exploration.json recommends `#h1=<urlsafe-b64-no-padding>` as the fragment format. The `h1=` prefix acts as both the extension marker and the version hint. The decoder must check for this prefix before attempting binary decode, returning null for non-matching fragments (enabling AC-023 safe failure path in story 05)."
+    },
+    {
+      "id": "05",
+      "name": "decode-replay-and-highlight",
+      "title": "Fragment Detection, Decode, Match Resolution, Prev/Next Controls, and Highlight",
+      "description": "Implement the full replay flow: on page load, detect the extension fragment in location.hash; decode using story 04's decoder; resolve each SelectionItem against page text using story 03's resolveAnchor(); build a matched-only replay sequence; display Prev/Next controls; on navigation activate the target highlight and scroll it into view; deactivate the previous highlight. Handle all failure paths: decode error, zero matches, partial matches.",
+      "acceptance_criteria": [
+        "AC-011",
+        "AC-012",
+        "AC-014",
+        "AC-015",
+        "AC-016",
+        "AC-017",
+        "AC-018",
+        "AC-019",
+        "AC-023",
+        "AC-024"
+      ],
+      "scope": {
+        "includes": [
+          "Fragment detection: content script checks location.hash for `#h1=` prefix on DOMContentLoaded",
+          "Decode call: invokes decoder from story 04; wraps in try/catch for AC-023",
+          "Page text extraction: content script traverses DOM text nodes, applies flattenPageText() from story 03",
+          "Replay resolver: calls resolveAnchor() per decoded item, builds ReplayItem[] of matched items only",
+          "Replay sequence state: currentIndex, matchedItems[], total vs matched count",
+          "Side panel: replay controls section (Prev, Next), status 'X of Y selections matched', 'No selections could be resolved on this page'",
+          "Prev/Next click handlers: advance/decrement currentIndex, call activateHighlight(item), call deactivateHighlight(prevItem), call scrollIntoView()",
+          "Edge detection: Prev disabled at index 0, Next disabled at last index",
+          "Highlight renderer: injects a range-based highlight element with class `anchar-highlight-active`; removes previous highlight on deactivation",
+          "Scroll behavior: scrollIntoView({ behavior: 'smooth', block: 'center' })",
+          "Zero-match state: no highlight, Prev/Next disabled, status message",
+          "Decode error state: no page modification, side panel shows decode-error status",
+          "Integration tests: mock page with known text, decode → resolve → navigate sequence",
+          "Performance: replay resolution target < 500 ms on typical content pages"
+        ],
+        "excludes": [
+          "Normalization logic (owned by story 03)",
+          "Encoding logic (owned by story 04)",
+          "Capture list management (owned by story 02)",
+          "Cross-browser packaging (story 06)",
+          "Auto-play or timed advance",
+          "Multiple simultaneous highlights",
+          "DOM-position fallback anchoring"
+        ]
+      },
+      "complexity": "high",
+      "status": "done",
+      "mock_dependencies": [],
+      "test_fixtures": [
+        {
+          "fixture_id": "FIXTURE-05-001",
+          "description": "Static HTML fixture pages covering: repeated phrases requiring prefix/suffix disambiguation, inline-element boundaries, punctuation variants, partially stale links (some fragments matchable, some not), zero-match scenarios",
+          "interface": "HTML string fixtures loaded into Vitest's DOM environment (happy-dom) for integration tests",
+          "reason": "Permanent fixtures for deterministic replay resolver and highlight renderer integration tests",
+          "permanent": true
+        }
+      ],
+      "notes": "Depends on story 03 (resolveAnchor, flattenPageText, normalize) and story 04 (decode, fragment marker detection). The content script must not throw to the page on any decode or resolution failure (AC-023). The `anchar-highlight-active` CSS class must be defined in the injected content script stylesheet — architect decides injection method (adoptedStyleSheets or injected <style>)."
+    },
+    {
+      "id": "06",
+      "name": "cross-browser-packaging-and-e2e",
+      "title": "Cross-Browser Packaging and Playwright End-to-End Tests",
+      "description": "Produce final Chrome and Firefox extension packages from the shared core, run the Playwright e2e happy path on both browsers loaded with the unpacked extension, and validate all end-to-end acceptance criteria. Chrome uses the chrome.sidePanel API; Firefox uses the browser.sidebarAction API (MV3 sidebar_action). Packaging uses web-ext for Firefox; Chrome uses the Vite/tsup build output directly. E2e tests load the unpacked extension via Playwright's launchContext options and exercise the full capture → copy URL → navigate → replay flow in both browsers.",
+      "acceptance_criteria": ["AC-025"],
+      "scope": {
+        "includes": [
+          "Chrome build: tsup/Vite bundles, chrome/ manifest with sidePanel permission, packaging script producing dist/chrome/",
+          "Firefox build: tsup/Vite bundles, firefox/ manifest with sidebar_action, web-ext build producing dist/firefox.zip",
+          "Per-browser adapter: thin wrapper resolving chrome.sidePanel vs browser.sidebarAction",
+          "Playwright e2e test suite: happy path on Chromium (capture 3 selections, reorder 1, copy URL, navigate, replay Prev/Next)",
+          "Playwright e2e test suite: happy path on Firefox (same sequence)",
+          "E2e fixture page: static HTML page with repeated phrases and inline elements served locally (express or Playwright's built-in server)",
+          "Network-disabled e2e test verifying AC-025 (no outbound requests during full flow)",
+          "Accessibility smoke check: all buttons have accessible labels, focus states visible",
+          "CI script: build both packages, run vitest unit suite, run playwright e2e suite"
+        ],
+        "excludes": [
+          "Safari/WebKit packaging",
+          "Chrome Web Store or AMO submission",
+          "Extension signing (web-ext --sign)",
+          "PDF or file:// URL support",
+          "Performance profiling beyond prototype targets"
+        ]
+      },
+      "complexity": "high",
+      "status": "done",
+      "test_fixtures": [
+        {
+          "fixture_id": "FIXTURE-06-001",
+          "description": "Locally served static HTML fixture page for Playwright e2e: contains repeated phrases, nested inline elements, punctuation variants, sufficient text for 3+ non-consecutive selections",
+          "interface": "Static HTML file served via Playwright's built-in server or a minimal express instance during e2e runs",
+          "reason": "Permanent e2e fixture required for reproducible cross-browser happy path tests independent of live web pages",
+          "permanent": true
+        }
+      ],
+      "notes": "Firefox MV3 side panel support: Firefox 109+ supports sidebar_action with browser_style. Playwright can load unpacked extensions on Chromium via --load-extension. Firefox extension loading in Playwright requires --install-extension with a signed or temporary XPI; use web-ext run --firefox-profile for local dev. Architect should confirm the exact Playwright extension-loading approach during baseline.json authoring for story 06."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL Highlight Replay</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        padding: 12px;
+        font-size: 14px;
+      }
+      #status {
+        color: #555;
+        margin-bottom: 8px;
+        min-height: 1.4em;
+      }
+      #replay-status {
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+      #capture-bar {
+        margin-bottom: 10px;
+      }
+      #nav {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      button {
+        padding: 4px 12px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      #items {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      #items li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 0;
+        border-bottom: 1px solid #eee;
+      }
+      #items li .text {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #copy-bar {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #copy-status {
+        color: #080;
+        font-size: 12px;
+        min-height: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status" aria-live="polite"></div>
+    <div id="capture-bar">
+      <button id="btn-capture" aria-label="Capture selected text">Capture selection</button>
+    </div>
+    <ul id="items" aria-label="Captured selections"></ul>
+    <div id="copy-bar">
+      <button id="btn-copy" aria-label="Copy URL with all captured selections">Copy URL</button>
+      <div id="copy-status" aria-live="polite"></div>
+    </div>
+    <div id="replay-status" aria-live="polite"></div>
+    <div id="nav">
+      <button id="btn-prev" disabled aria-label="Go to previous highlight">&#8592; Prev</button>
+      <button id="btn-next" disabled aria-label="Go to next highlight">Next &#8594;</button>
+    </div>
+    <script type="module" src="side-panel.js"></script>
+  </body>
+</html>

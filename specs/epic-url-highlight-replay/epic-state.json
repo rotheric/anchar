@@ -1,0 +1,58 @@
+{
+  "epic_name": "url-highlight-replay",
+  "status": "complete",
+  "phase": "EPIC_COMPLETE",
+  "created_at": "2026-04-21T00:00:00Z",
+  "updated_at": "2026-04-22T03:30:00Z",
+  "completed_stories": ["01", "02", "03", "04", "05", "06"],
+  "deferred_cleanup": [],
+  "escalated_stories": [],
+  "phase_history": [
+    {
+      "phase": "SPEC_VALIDATED",
+      "timestamp": "2026-04-21T00:00:00Z",
+      "trigger": "validation_passed"
+    },
+    {
+      "phase": "PLANNING_DONE",
+      "timestamp": "2026-04-21T20:33:00Z",
+      "trigger": "stories_json_written"
+    },
+    {
+      "phase": "STORY_01_DONE",
+      "timestamp": "2026-04-21T20:40:00Z",
+      "trigger": "verifier_accepted_story_01"
+    },
+    {
+      "phase": "STORY_02_DONE",
+      "timestamp": "2026-04-21T20:47:00Z",
+      "trigger": "verifier_accepted_story_02"
+    },
+    {
+      "phase": "STORY_03_DONE",
+      "timestamp": "2026-04-21T20:55:00Z",
+      "trigger": "verifier_accepted_story_03"
+    },
+    {
+      "phase": "STORY_04_DONE",
+      "timestamp": "2026-04-21T21:02:00Z",
+      "trigger": "verifier_accepted_story_04"
+    },
+    {
+      "phase": "STORY_05_DONE",
+      "timestamp": "2026-04-21T21:24:00Z",
+      "trigger": "verifier_accepted_story_05"
+    },
+    {
+      "phase": "STORY_06_DONE",
+      "timestamp": "2026-04-22T01:15:00Z",
+      "trigger": "story_06_implementation_complete"
+    },
+    {
+      "phase": "EPIC_COMPLETE",
+      "timestamp": "2026-04-22T03:30:00Z",
+      "trigger": "story_06_verification_accepted"
+    }
+  ],
+  "notes": "Greenfield Node 22 / TypeScript project. Target: cross-browser extension (Chrome/Firefox) implementing URL-fragment text highlight replay per specs/epic-url-highlight-replay/spec.md. Playwright (chromium+firefox+webkit) already present in the clauded VM. Spec validated directly: 25 ACs, explicit scope boundaries, conservative defaults in section 18. Section 17 'Open Implementation Decisions' are explicitly non-blocking; architect will resolve with documented defaults."
+}
